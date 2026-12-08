@@ -1,0 +1,22 @@
+name: Disponibilidade do estoque web
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions: {}
+jobs:
+  disponibilidade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verificar HTTPS e o conteúdo do aplicativo
+        shell: bash
+        run: |
+          set -euo pipefail
+          url='https://yzaaaackz.github.io/controle-estoque-piercing/'
+          if curl -fsSL --max-time 20 --retry 2 -o "$RUNNER_TEMP/estoque.html" "$url" && grep -Fq 'PROJETO DE SOFTWARE' "$RUNNER_TEMP/estoque.html"; then
+            echo 'UP — HTTPS e página de estoque responderam.' | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'DOWN — Falha HTTP ou página diferente do esperado.' | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
